@@ -3,15 +3,18 @@
 #include <vector>  //vector: 提供了动态数组类 vector，用于存储任务列表。这里使用了 vector<Task> 来存储所有的任务。
 #include <sstream>  //sstream: 提供了字符串流类，用于将字符串作为输入流进行处理。这里使用了 istringstream 类来解析用户输入的命令和参数。
 #include <cctype>  //cctype: 提供了字符处理函数，如 isspace、isdigit 等。这里使用了 isspace 函数来判断字符是否为空白字符。
-#include <algorithm> //algorithm: 提供了各种算法函数，如排序、查找、删除等。这里使用了 find_if 算法来完成和删除满足条件的任务。  
+#include <algorithm> //algorithm: 提供了各种算法函数，如排序、查找、删除等。这里使用了 find_if 算法来完成和删除满足条件的任务。 
+
+#include "Task.h" 
+#include "TaskManager.h"
 
 using namespace std;
 
-struct Task{
-    int id;
-    string title;
-    bool completed;
-};
+// struct Task{
+//     int id;
+//     string title;
+//     bool completed;
+// };
 
 string trim(const string& text){ //const string& text: 传递字符串的引用，避免复制，提高效率。const: 表示该引用指向的字符串在函数内部不会被修改。&: 引用符号，表示传递的是字符串的引用，而不是副本。
     size_t first = 0;
@@ -54,49 +57,12 @@ void viewTasks(const vector<Task>& tasks){
     }
 
     for(const Task& task : tasks){
-        cout << "Id:" << task.id << ", Title: " << task.title << ", Completed: " << (task.completed ? "[x] " : "[ ] ") << '\n';
+        cout << "Id:" << task.getId() << ", Title: " << task.getTitle() << ", Completed: " << (task.isCompleted() ? "[x] " : "[ ] ") << '\n';
     }
-}
-
-void completeTask(vector<Task>& tasks,int id){
-    auto it = find_if(
-        tasks.begin(),
-        tasks.end(),
-        [id](const Task& t){
-            return t.id == id;
-        }
-    );
-    if(it == tasks.end()){
-        cout << "任务 " << id << " 不存在" << endl;
-        return;
-    }
-    if(it->completed){
-        cout << "任务 " << id << " 已经完成" << endl;
-        return;
-    }
-    it->completed = true;
-    cout << "任务 " << id << " 已标记为完成" << endl;
-}
-
-void deleteTask(vector<Task>& tasks,int id){  
-    auto it = find_if(
-        tasks.begin(), 
-        tasks.end(),  
-        [id](const Task& t) { 
-            return t.id == id; 
-        }
-    );  //find_if: 查找满足条件的元素。lambda表达式: 用于定义一个匿名函数，判断任务ID是否匹配。人话解释：在前两个参数中指定了要操作的范围（tasks.begin() 到 tasks.end()），第三个参数是一个 lambda 表达式，它接受一个 Task 对象 t，并返回一个布尔值，表示该任务是否应该被找到（即其 ID 是否与指定的 id 相同）。find_if 会返回一个指向找到的元素的迭代器 it。
-    if(it == tasks.end()){
-        cout << "任务 " << id << " 不存在" << endl;
-        return;
-    }
-    tasks.erase(it);   //erase: 删除该位置的一个元素。
-    cout << "任务 " << id << " 已删除" << endl;
 }
 
 int main(){
-    vector<Task> tasks;
-    int nextId = 1;
+    TaskManager taskManager;
 
     printMenu();
 
@@ -133,18 +99,16 @@ int main(){
                 continue;
             }
 
-            Task newTask{nextId, title, false};
-            tasks.push_back(newTask); //将新任务添加到任务列表中
-            ++nextId; //自增任务ID，为下一个任务准备
+            int newId = taskManager.addTask(title);
             
-            cout << "任务已添加: Id: " << newTask.id << ", Title: " << newTask.title << endl;
+            cout << "任务已添加: Id: " << newId << ", Title: " << title << endl;
         } else if(command == "2"){
             if(hasExtraArgument(input)){
                 cout << "错误的命令，查看任务不需要额外参数" << endl;
                 continue;
             }
 
-            viewTasks(tasks);
+            viewTasks(taskManager.getTasks());
         } else if(command == "3"){
             int id;
             if(!(input >> id) || id <= 0 || hasExtraArgument(input)){
@@ -152,15 +116,27 @@ int main(){
                 continue;
             }
 
-            completeTask(tasks, id);
+            CompleteResult result = taskManager.completeTask(id);
+            if(result == CompleteResult::NotFound){
+                cout << "任务 " << id << " 不存在" << endl;
+            }else if(result == CompleteResult::AlreadyCompleted){
+                cout << "任务 " << id << " 已经完成" << endl;
+            }else if(result == CompleteResult::Success){
+                cout << "任务 " << id << " 已标记为完成" << endl;
+            }
         } else if(command == "4"){
             int id;
             if(!(input >> id) || id <= 0 || hasExtraArgument(input)){
                 cout << "错误的命令，删除任务需要一个有效的任务ID" << endl;
                 continue;
             }
+            bool deleted = taskManager.deleteTask(id);
 
-            deleteTask(tasks, id);
+            if(deleted){
+                cout << "任务 " << id << " 已删除" << endl;
+            }else{
+                cout << "任务 " << id << " 不存在" << endl;
+            }
         } else if(command == "5"){
             if(hasExtraArgument(input)){
                 cout << "错误的命令，帮助不需要额外参数" << endl;
