@@ -45,8 +45,11 @@ void printMenu(){
     cout << "2.View Tasks" << endl;
     cout << "3.Complete Task" << endl;
     cout << "4.Delete Task" << endl;
-    cout << "5.help" << endl;
-    cout << "6.Exit" << endl;
+    cout << "5.Seach Task" << endl;
+    cout << "6.Sort by Id" << endl;
+    cout << "7.Sort by Status" << endl;
+    cout << "8.help" << endl;
+    cout << "9.Exit" << endl;
     cout << "-------------------------------" << endl;
 }
 
@@ -138,13 +141,44 @@ int main(){
                 cout << "任务 " << id << " 不存在" << endl;
             }
         } else if(command == "5"){
+            string keyword;
+            if(!(input >> keyword) || hasExtraArgument(input)){
+                cout << "错误的命令，搜索任务需要一个关键字" << endl;
+                continue;
+            }
+
+            vector<Task> foundTasks = taskManager.findTasks(keyword);
+            if(foundTasks.empty()){
+                cout << "没有找到包含关键字 '" << keyword << "' 的任务" << endl;
+            }else{
+                cout << "找到以下任务:" << endl;
+                viewTasks(foundTasks);
+            }
+            
+        } else if(command == "6"){
+            if(hasExtraArgument(input)){
+                cout << "错误的命令，按ID排序不需要额外参数" << endl;
+                continue;
+            }
+            taskManager.sortById();
+            cout << "任务已按ID排序" << endl;
+            viewTasks(taskManager.getTasks());
+        } else if(command == "7"){
+            if(hasExtraArgument(input)){
+                cout << "错误的命令，按状态排序不需要额外参数" << endl;
+                continue;
+            }
+            taskManager.sortByStatus();
+            cout << "任务已按状态排序" << endl;
+            viewTasks(taskManager.getTasks());
+        } else if(command == "8"){
             if(hasExtraArgument(input)){
                 cout << "错误的命令，帮助不需要额外参数" << endl;
                 continue;
             }
 
             printMenu();
-        } else if(command == "6"){
+        } else if(command == "9"){
             if(hasExtraArgument(input)){
                 cout << "错误的命令，退出不需要额外参数" << endl;
                 continue;

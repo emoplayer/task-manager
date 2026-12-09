@@ -44,3 +44,35 @@ bool TaskManager::deleteTask(int id) {
 const std::vector<Task>& TaskManager::getTasks() const {
     return tasks;
 }
+
+std::vector<Task> TaskManager::findTasks(const std::string& keyword) const {
+    std::vector<Task> result;
+    for(const Task& task : tasks){
+        if(task.getTitle().find(keyword) != std::string::npos){  //find: 查找子字符串，返回子字符串的起始位置，如果未找到则返回 std::string::npos。
+            result.push_back(task);  
+        }
+    }
+}
+
+void TaskManager::SortById(){
+    std::sort(
+        tasks.begin(),
+        tasks.end(),
+        [](const Task& a, const Task& b){
+            return a.getId() < b.getId();
+        }
+);
+}
+
+void TaskManager::SortByStatus(){
+    std::sort(
+        tasks.begin(),
+        tasks.end(),
+        [](const Task& a, const Task& b){
+            if(a.getStatus() != b.getStatus()){
+                return a.getStatus() == TaskStatus::Pending;
+            }
+            return a.getId() < b.getId();
+        }
+    );
+}
